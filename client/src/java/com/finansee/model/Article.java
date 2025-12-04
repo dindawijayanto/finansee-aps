@@ -1,14 +1,14 @@
 package com.finansee.model;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 
 public class Article {
     private String id;
     private String title;
-    private String author;
+    private String author; // Di DTO Backend ada field 'author'
     private String imageUrl;
     private String content;
-    private LocalDateTime publishedAt;
+    private Date publishedAt;
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
@@ -25,6 +25,6 @@ public class Article {
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
 
-    public LocalDateTime getPublishedAt() { return publishedAt; }
-    public void setPublishedAt(LocalDateTime publishedAt) { this.publishedAt = publishedAt; }
+    public Date getPublishedAt() { return publishedAt; }
+    public void setPublishedAt(Date publishedAt) { this.publishedAt = publishedAt; }
 }

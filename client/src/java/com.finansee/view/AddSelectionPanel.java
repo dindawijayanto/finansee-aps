@@ -44,17 +44,22 @@ public class AddSelectionPanel extends JPanel {
     }
 
     private void showAddTransactionDialog(String type) {
-        // Form Transaksi Income/Expense
         AddTransactionDialog dialog = new AddTransactionDialog(parentFrame, type);
         dialog.setVisible(true);
-        // Setelah dialog ditutup, kembali ke dashboard (opsional)
-        parentFrame.showPanel("Dashboard");
+
+        // --- LOGIC BARU DI SINI ---
+        // Code di bawah ini baru jalan setelah dialog DITUTUP (disimpan/cancel)
+
+        parentFrame.showPanel("Dashboard"); // Kembali ke dashboard
+        parentFrame.refreshAll();           // PAKSA RELOAD SEMUA DATA
     }
 
     private void showAddGoalDialog() {
-        // Form Target Tabungan
         AddGoalDialog dialog = new AddGoalDialog(parentFrame);
         dialog.setVisible(true);
+
+        // --- LOGIC BARU DI SINI ---
         parentFrame.showPanel("Dashboard");
+        parentFrame.refreshAll();           // PAKSA RELOAD SEMUA DATA
     }
 }

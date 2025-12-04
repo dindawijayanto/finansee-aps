@@ -13,21 +13,18 @@ public class TransactionsPanel extends JPanel {
     private TransactionsController controller;
     private JPanel listContainer;
     private TransactionHeaderCard headerCard;
-    private MainFrame parentFrame;
 
     public TransactionsPanel(MainFrame parentFrame) {
-        this.parentFrame = parentFrame;
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
 
-        // Inisialisasi Controller
         controller = new TransactionsController(this);
 
-        // Header Panel (Total Balance, Income, Expense)
+        // Header Panel Placeholder
         headerCard = new TransactionHeaderCard();
-        headerCard.setPreferredSize(new Dimension(getWidth(), 250)); // Placeholder height
+        headerCard.setPreferredSize(new Dimension(getWidth(), 180));
 
-        // Container untuk Daftar Transaksi
+        // Container List
         listContainer = new JPanel();
         listContainer.setLayout(new BoxLayout(listContainer, BoxLayout.Y_AXIS));
         listContainer.setBackground(Color.WHITE);
@@ -35,41 +32,52 @@ public class TransactionsPanel extends JPanel {
         JScrollPane scrollPane = new JScrollPane(listContainer);
         scrollPane.setBorder(null);
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16); // Scroll lebih smooth
 
         add(headerCard, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
 
-        // Load Data saat panel dimuat
+        controller.loadAllData();
+    }
+
+    public void reload() {
         controller.loadAllData();
     }
 
     public void updateTransactionList(Map<String, List<Transaction>> groupedTransactions) {
         listContainer.removeAll();
 
-        if (groupedTransactions.isEmpty()) {
-            showError("Tidak ada riwayat transaksi.");
+        if (groupedTransactions == null || groupedTransactions.isEmpty()) {
+            showError("Belum ada transaksi.");
             return;
         }
 
-        // Render Data Group by Month
-        groupedTransactions.keySet().stream()
-                .sorted(java.util.Collections.reverseOrder()) // Urutkan bulan dari terbaru
-                .forEach(month -> {
-                    // Judul Bulan (e.g., April 2025)
-                    JLabel monthLabel = new JLabel("<html><b>" + month + "</b></html>");
-                    monthLabel.setBorder(BorderFactory.createEmptyBorder(10, 15, 5, 15));
-                    monthLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-                    listContainer.add(monthLabel);
+        // Render Data: Group by Key (Bulan)
+        // Note: Sorting Key String ("April 2025") secara default alfabetis.
+        // Idealnya backend/controller mengirim LinkedHashMap agar urutan terjaga.
+        groupedTransactions.forEach((month, transactions) -> {
+            // Label Bulan
+            JLabel monthLabel = new JLabel("<html><b>" + month + "</b></html>");
+            monthLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+            monthLabel.setForeground(Color.GRAY);
+            monthLabel.setBorder(BorderFactory.createEmptyBorder(15, 15, 5, 15));
+            monthLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-                    // List Transaksi di bulan tersebut
-                    List<Transaction> transactions = groupedTransactions.get(month);
-                    transactions.forEach(trans -> {
-                        listContainer.add(new TransactionListItem(trans));
-                    });
-                });
+            // Panel wrapper agar label rata kiri
+            JPanel labelPanel = new JPanel(new BorderLayout());
+            labelPanel.setBackground(Color.WHITE);
+            labelPanel.add(monthLabel, BorderLayout.WEST);
+            labelPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
-        // Update Header Summary (Data ini harusnya di-fetch terpisah, tapi untuk simplifikasi kita asumsikan DashboardData sudah ter-update)
-        // [Untuk keperluan project ini, logic header akan dimock/diambil dari DashboardService jika diperlukan]
+            listContainer.add(labelPanel);
+
+            // List Item Transaksi
+            for (Transaction trans : transactions) {
+                // Pastikan TransactionListItem kompatibel dengan Transaction model baru
+                listContainer.add(new TransactionListItem(trans));
+                listContainer.add(Box.createVerticalStrut(5)); // Spasi antar item
+            }
+        });
 
         listContainer.revalidate();
         listContainer.repaint();
@@ -77,7 +85,10 @@ public class TransactionsPanel extends JPanel {
 
     public void showError(String message) {
         listContainer.removeAll();
-        listContainer.add(new JLabel("Error: " + message, SwingConstants.CENTER));
+        JLabel lbl = new JLabel(message, SwingConstants.CENTER);
+        lbl.setFont(new Font("SansSerif", Font.ITALIC, 12));
+        lbl.setForeground(Color.GRAY);
+        listContainer.add(lbl);
         listContainer.revalidate();
         listContainer.repaint();
     }

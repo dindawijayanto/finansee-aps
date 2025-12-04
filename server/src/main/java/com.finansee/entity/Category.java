@@ -6,19 +6,20 @@ import lombok.NoArgsConstructor;
 import java.util.UUID;
 
 @Entity
+@Table(name = "categories")
 @Data
 @NoArgsConstructor
-@Table(name = "category")
 public class Category {
+
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @ManyToOne
+    @JoinColumn(name = "account_id")
+    private Account account;
+
     private String name;
-
-    // INCOME atau EXPENSE
-    private String type;
-
-    // Opsional, untuk UI/Icon di Swing
-    private String iconUrl;
+    private String type; // INCOME / EXPENSE
+    private String icon;
 }

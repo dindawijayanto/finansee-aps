@@ -1,20 +1,22 @@
 package com.finansee.controller;
 
-import com.finansee.dto.DailySummaryDTO;
+import com.finansee.dto.PeriodSummaryDTO;
 import com.finansee.service.AnalysisService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/analysis")
 public class AnalysisController {
     @Autowired private AnalysisService analysisService;
 
-    @GetMapping("/daily")
-    public List<DailySummaryDTO> getDailySummary() {
-        return analysisService.getDailySummary();
+    // Contoh request: GET /api/analysis?accountId=...&type=MONTHLY
+    @GetMapping
+    public List<PeriodSummaryDTO> getAnalysis(
+            @RequestParam UUID accountId,
+            @RequestParam(defaultValue = "DAILY") String type) { // Default DAILY jika tidak diisi
+        return analysisService.getAnalysis(accountId, type);
     }
 }

@@ -9,8 +9,10 @@ import java.util.UUID;
 public class TransactionRequestDTO {
     private String title;
     private BigDecimal amount;
-    private String type;
+    private String type; // INCOME / EXPENSE
     private UUID categoryId;
     private String note;
-    private LocalDateTime dateTime = LocalDateTime.now();
+
+    // Bisa null, jika null nanti di-set 'now' di Service
+    private LocalDateTime dateTime;
 }

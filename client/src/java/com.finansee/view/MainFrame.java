@@ -84,20 +84,66 @@ public class MainFrame extends JFrame {
         return navbar;
     }
 
-    public void showPanel(String name) {
-        cardLayout.show(cardPanel, name);
-    }
-
     public void refreshDashboard() {
-        // Cari panel Dashboard
-        Component[] components = cardPanel.getComponents();
-        for (Component component : components) {
+        for (Component component : cardPanel.getComponents()) {
             if (component instanceof DashboardPanel) {
+                // Panggil ulang data dari API
                 ((DashboardPanel) component).getController().loadDashboardData();
                 break;
             }
         }
     }
+
+    // Tambahkan Helper Refresh untuk panel lain
+    private void refreshTransactions() {
+        for (Component component : cardPanel.getComponents()) {
+            if (component instanceof TransactionsPanel) {
+                // Asumsi TransactionsPanel punya method public untuk reload
+                // Anda mungkin perlu menambahkan method 'reload()' di TransactionsPanel
+                // atau mengakses controllernya.
+                // Contoh: ((TransactionsPanel) component).getController().loadAllData();
+
+                // Jika controller private, buat method public reload() di TransactionsPanel:
+                ((TransactionsPanel) component).reload();
+                break;
+            }
+        }
+    }
+
+    private void refreshAnalysis() {
+        for (Component component : cardPanel.getComponents()) {
+            if (component instanceof AnalysisPanel) {
+                // Reload chart default (misal Harian)
+                ((AnalysisPanel) component).reloadDefault();
+                break;
+            }
+        }
+    }
+    public void refreshAll() {
+        for (Component comp : cardPanel.getComponents()) {
+            // 1. Refresh Dashboard
+            if (comp instanceof DashboardPanel) {
+                ((DashboardPanel) comp).getController().loadDashboardData();
+            }
+            // 2. Refresh Transactions List
+            else if (comp instanceof TransactionsPanel) {
+                ((TransactionsPanel) comp).reload();
+            }
+            // 3. Refresh Analysis Chart
+            else if (comp instanceof AnalysisPanel) {
+                ((AnalysisPanel) comp).reloadDefault();
+            }
+        }
+        System.out.println("Semua data berhasil di-refresh!");
+    }
+
+    // Update showPanel agar otomatis refresh saat ganti menu
+    public void showPanel(String name) {
+        cardLayout.show(cardPanel, name);
+        // Setiap kali ganti halaman, refresh semuanya agar data selalu sinkron
+        refreshAll();
+    }
+
 
     public static void main(String[] args) {
         try {

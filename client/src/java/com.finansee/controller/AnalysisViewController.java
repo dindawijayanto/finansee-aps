@@ -1,6 +1,6 @@
 package com.finansee.controller;
 
-import com.finansee.model.DailySummary;
+import com.finansee.model.PeriodSummary; // Gunakan model baru
 import com.finansee.view.AnalysisPanel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.CollectionType;
@@ -16,37 +16,48 @@ import java.util.List;
 public class AnalysisViewController {
     private AnalysisPanel view;
     private final ObjectMapper mapper;
-    private static final String API_URL = "http://localhost:8080/api/analysis/daily";
+
+    // ID AKUN DUMMY (Pastikan sama dengan sebelumnya)
+    private static final String ACCOUNT_ID = "3C905599-8137-47D8-BD98-752119106096";
+
+    // URL Dasar (tanpa parameter type)
+    private static final String BASE_URL = "http://localhost:8080/api/analysis?accountId=" + ACCOUNT_ID;
 
     public AnalysisViewController(AnalysisPanel view) {
         this.view = view;
         mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule()); // Penting untuk LocalDate
+        mapper.registerModule(new JavaTimeModule());
     }
 
-    public void loadAndRenderChart() {
-        new SwingWorker<List<DailySummary>, Void>() {
+    // Method sekarang menerima parameter type
+    public void loadAndRenderChart(String periodType) {
+        new SwingWorker<List<PeriodSummary>, Void>() {
             @Override
-            protected List<DailySummary> doInBackground() throws Exception {
-                // INTEGRASI DI SINI
+            protected List<PeriodSummary> doInBackground() throws Exception {
                 try {
-                    URL url = new URL(API_URL);
+                    // Tambahkan parameter type ke URL: &type=WEEKLY
+                    String urlStr = BASE_URL + "&type=" + periodType;
+
+                    URL url = new URL(urlStr);
                     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                     conn.setRequestMethod("GET");
                     conn.setRequestProperty("Accept", "application/json");
 
                     if (conn.getResponseCode() != 200) {
-                        throw new RuntimeException("API Analysis Gagal (Code: " + conn.getResponseCode() + ")");
+                        throw new RuntimeException("API Gagal: " + conn.getResponseCode());
                     }
 
                     BufferedReader br = new BufferedReader(new InputStreamReader((conn.getInputStream())));
-                    CollectionType listType = mapper.getTypeFactory().constructCollectionType(List.class, DailySummary.class);
-                    List<DailySummary> data = mapper.readValue(br, listType);
+
+                    // Gunakan Model PeriodSummary
+                    CollectionType listType = mapper.getTypeFactory().constructCollectionType(List.class, PeriodSummary.class);
+                    List<PeriodSummary> data = mapper.readValue(br, listType);
+
                     conn.disconnect();
                     return data;
 
                 } catch (Exception e) {
-                    System.err.println("Error fetching analysis data: " + e.getMessage());
+                    System.err.println("Error fetching analysis: " + e.getMessage());
                     return Collections.emptyList();
                 }
             }
@@ -54,7 +65,8 @@ public class AnalysisViewController {
             @Override
             protected void done() {
                 try {
-                    List<DailySummary> data = get();
+                    List<PeriodSummary> data = get();
+                    // Pastikan method renderChart di view menerima List<PeriodSummary>
                     view.renderChart(data);
                 } catch (Exception e) {
                     e.printStackTrace();

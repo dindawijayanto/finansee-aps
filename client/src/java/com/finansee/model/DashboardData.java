@@ -1,8 +1,9 @@
 package com.finansee.model;
 
+import com.fasterxml.jackson.annotation.JsonSetter;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.time.LocalDateTime;
 
 public class DashboardData {
     private String userName;
@@ -20,13 +21,34 @@ public class DashboardData {
     public void setUserName(String userName) { this.userName = userName; }
 
     public Double getTotalBalance() { return totalBalance; }
-    public void setTotalBalance(Double totalBalance) { this.totalBalance = totalBalance; }
+    @JsonSetter("totalBalance")
+    public void setTotalBalance(BigDecimal totalBalance) {
+        this.totalBalance = totalBalance != null ? totalBalance.doubleValue() : 0.0;
+    }
 
     public Double getTotalIncome() { return totalIncome; }
-    public void setTotalIncome(Double totalIncome) { this.totalIncome = totalIncome; }
+    @JsonSetter("totalIncome")
+    public void setTotalIncome(BigDecimal totalIncome) {
+        this.totalIncome = totalIncome != null ? totalIncome.doubleValue() : 0.0;
+    }
 
     public Double getTotalExpense() { return totalExpense; }
-    public void setTotalExpense(Double totalExpense) { this.totalExpense = totalExpense; }
+    @JsonSetter("totalExpense")
+    public void setTotalExpense(BigDecimal totalExpense) {
+        this.totalExpense = totalExpense != null ? totalExpense.doubleValue() : 0.0;
+    }
+
+    public Double getFreeToSpendBalance() { return freeToSpendBalance; }
+    @JsonSetter("freeToSpendBalance")
+    public void setFreeToSpendBalance(BigDecimal val) {
+        this.freeToSpendBalance = val != null ? val.doubleValue() : 0.0;
+    }
+
+    public Double getGoalsHeldAmount() { return goalsHeldAmount; }
+    @JsonSetter("goalsHeldAmount")
+    public void setGoalsHeldAmount(BigDecimal val) {
+        this.goalsHeldAmount = val != null ? val.doubleValue() : 0.0;
+    }
 
     public List<Transaction> getRecentTransactions() { return recentTransactions; }
     public void setRecentTransactions(List<Transaction> recentTransactions) { this.recentTransactions = recentTransactions; }
@@ -37,9 +59,8 @@ public class DashboardData {
     public List<Article> getArticles() { return articles; }
     public void setArticles(List<Article> articles) { this.articles = articles; }
 
-    public Double getFreeToSpendBalance() { return freeToSpendBalance; }
-    public void setFreeToSpendBalance(Double freeToSpendBalance) { this.freeToSpendBalance = freeToSpendBalance; }
-
-    public Double getGoalsHeldAmount() { return goalsHeldAmount; }
-    public void setGoalsHeldAmount(Double goalsHeldAmount) { this.goalsHeldAmount = goalsHeldAmount; }
+    // Setter manual overload untuk Double (fallback)
+    public void setTotalBalance(Double d) { this.totalBalance = d; }
+    public void setTotalIncome(Double d) { this.totalIncome = d; }
+    public void setTotalExpense(Double d) { this.totalExpense = d; }
 }

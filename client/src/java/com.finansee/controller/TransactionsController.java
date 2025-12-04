@@ -1,7 +1,6 @@
 package com.finansee.controller;
 
 import com.finansee.model.Transaction;
-import com.finansee.model.DashboardData;
 import com.finansee.view.TransactionsPanel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.CollectionType;
@@ -11,15 +10,17 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.Collections;
+import java.text.SimpleDateFormat; // FIX: Import ini
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.time.format.DateTimeFormatter;
 
 public class TransactionsController {
     private TransactionsPanel view;
     private final ObjectMapper mapper;
+
+    // Pastikan ID ini sesuai dengan database Anda (dari data.sql MSSQL)
+    private static final String ACCOUNT_ID = "3C905599-8137-47D8-BD98-752119106096";
     private static final String BASE_URL = "http://localhost:8080/api/";
 
     public TransactionsController(TransactionsPanel view) {
@@ -32,23 +33,26 @@ public class TransactionsController {
         new SwingWorker<Map<String, List<Transaction>>, Void>() {
             @Override
             protected Map<String, List<Transaction>> doInBackground() throws Exception {
-                // INTEGRASI DI SINI: Fetch Summary dan All Transactions
+                // Fetch Transaction dengan parameter accountId
+                String url = BASE_URL + "transactions?accountId=" + ACCOUNT_ID;
 
-                // 1. Fetch All Transactions
-                String transJson = fetchApiData(BASE_URL + "transactions");
+                String transJson = fetchApiData(url);
                 CollectionType listType = mapper.getTypeFactory().constructCollectionType(List.class, Transaction.class);
                 List<Transaction> transactions = mapper.readValue(transJson, listType);
 
-                // 2. Group by Month (Key untuk Map)
-                DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy");
+                // FIX: Gunakan SimpleDateFormat untuk java.util.Date
+                SimpleDateFormat monthFormatter = new SimpleDateFormat("MMMM yyyy");
 
                 return transactions.stream()
                         .collect(Collectors.groupingBy(
-                                t -> t.getCreatedAt().format(monthFormatter)
+                                t -> {
+                                    // Handle null date safety
+                                    if (t.getDate() == null) return "Unknown Date";
+                                    return monthFormatter.format(t.getDate());
+                                }
                         ));
             }
 
-            // Helper method untuk fetch data dari API
             private String fetchApiData(String urlString) throws Exception {
                 URL url = new URL(urlString);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -71,7 +75,6 @@ public class TransactionsController {
             protected void done() {
                 try {
                     Map<String, List<Transaction>> groupedTransactions = get();
-                    // Kita asumsikan DashboardData (Summary) akan di-fetch secara terpisah di View
                     view.updateTransactionList(groupedTransactions);
                 } catch (Exception e) {
                     e.printStackTrace();

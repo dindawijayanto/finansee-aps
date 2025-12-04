@@ -22,6 +22,10 @@ import java.math.BigDecimal;
 
 public class AddController {
     private final ObjectMapper mapper;
+
+    // GANTI ID INI DENGAN ID AKUN DARI DATABASE ANDA
+    private static final String ACCOUNT_ID = "3C905599-8137-47D8-BD98-752119106096";
+
     private static final String BASE_URL = "http://localhost:8080/api/";
     private static final String APPLICATION_JSON = "application/json";
 
@@ -31,25 +35,23 @@ public class AddController {
     }
 
     public List<Category> getCategories(String type) {
-        // INTEGRASI DI SINI: Panggil Backend untuk mengambil kategori berdasarkan tipe
         try {
-            URL url = new URL(BASE_URL + "categories?type=" + type.toUpperCase());
+            // URL: /api/categories?type=EXPENSE&accountId=...
+            String urlStr = BASE_URL + "categories?type=" + type.toUpperCase() + "&accountId=" + ACCOUNT_ID;
+            URL url = new URL(urlStr);
+
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Accept", APPLICATION_JSON);
 
             if (conn.getResponseCode() != 200) {
-                System.err.println("Failed to fetch categories. Response code: " + conn.getResponseCode());
-                // Handle case where categories endpoint might be down but dashboard still needs to load
+                System.err.println("Failed to fetch categories. Code: " + conn.getResponseCode());
                 return Collections.emptyList();
             }
 
             BufferedReader br = new BufferedReader(new InputStreamReader((conn.getInputStream())));
-
-            // Konfigurasi Jackson untuk List<Category>
             CollectionType listType = mapper.getTypeFactory().constructCollectionType(List.class, Category.class);
             List<Category> categories = mapper.readValue(br, listType);
-
             conn.disconnect();
             return categories;
 
@@ -61,9 +63,8 @@ public class AddController {
     }
 
     public boolean submitTransaction(AddTransactionDialog dialog, String type) {
-        // INTEGRASI DI SINI: Panggil Backend untuk POST Expense/Income
         try {
-            // --- 1. VALIDASI & PEMBENTUKAN DTO ---
+            // 1. Validasi
             String title = dialog.getSubmittedTitle();
             String amountStr = dialog.getSubmittedAmount();
             Category category = dialog.getSelectedCategory();
@@ -73,7 +74,6 @@ public class AddController {
                 throw new IllegalArgumentException("Judul, Jumlah, dan Kategori harus diisi.");
             }
 
-            // Konversi Amount string ke BigDecimal
             BigDecimal amount = new BigDecimal(amountStr);
             UUID categoryId = UUID.fromString(category.getId());
 
@@ -84,44 +84,37 @@ public class AddController {
             requestDTO.setCategoryId(categoryId);
             requestDTO.setNote(note);
 
-            // --- 2. KIRIM POST REQUEST ---
-            URL url = new URL(BASE_URL + "transactions");
+            // 2. Kirim ke Backend (Dengan Parameter accountId)
+            URL url = new URL(BASE_URL + "transactions?accountId=" + ACCOUNT_ID);
+
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", APPLICATION_JSON);
             conn.setDoOutput(true);
 
-            // Tulis JSON ke Body Request
             String jsonInputString = mapper.writeValueAsString(requestDTO);
             try (OutputStream os = conn.getOutputStream()) {
                 byte[] input = jsonInputString.getBytes("utf-8");
                 os.write(input, 0, input.length);
             }
 
-            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK && conn.getResponseCode() != HttpURLConnection.HTTP_CREATED) {
-                // Ambil error response dari server jika gagal
-                String errorResponse = new BufferedReader(new InputStreamReader(conn.getErrorStream())).readLine();
-                throw new RuntimeException("Gagal (Code: " + conn.getResponseCode() + "): " + errorResponse);
+            if (conn.getResponseCode() != 200 && conn.getResponseCode() != 201) {
+                throw new RuntimeException("Gagal: " + conn.getResponseCode());
             }
 
             conn.disconnect();
             JOptionPane.showMessageDialog(dialog, type + " berhasil ditambahkan!", "Sukses", JOptionPane.INFORMATION_MESSAGE);
             return true;
 
-        } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(dialog, "Input tidak valid: " + e.getMessage(), "Error Validasi", JOptionPane.ERROR_MESSAGE);
-            return false;
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(dialog, "Gagal menambahkan " + type + ": " + e.getMessage(), "Error API", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(dialog, "Gagal: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             return false;
         }
     }
 
     public boolean submitGoal(AddGoalDialog dialog) {
-        // INTEGRASI DI SINI: Panggil Backend untuk POST Goal
         try {
-            // --- 1. VALIDASI & PEMBENTUKAN DTO ---
             String title = dialog.getSubmittedTitle();
             BigDecimal targetAmount = dialog.getSubmittedTargetAmount();
             BigDecimal savedAmount = dialog.getSubmittedSavedAmount();
@@ -137,37 +130,31 @@ public class AddController {
             requestDTO.setSavedAmount(savedAmount);
             requestDTO.setDeadline(deadline);
 
-            // --- 2. KIRIM POST REQUEST ---
-            URL url = new URL(BASE_URL + "goals");
+            // POST ke Backend (Dengan Parameter accountId)
+            URL url = new URL(BASE_URL + "goals?accountId=" + ACCOUNT_ID);
+
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", APPLICATION_JSON);
             conn.setDoOutput(true);
 
-            // Tulis JSON ke Body Request
             String jsonInputString = mapper.writeValueAsString(requestDTO);
             try (OutputStream os = conn.getOutputStream()) {
                 byte[] input = jsonInputString.getBytes("utf-8");
                 os.write(input, 0, input.length);
             }
 
-            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK && conn.getResponseCode() != HttpURLConnection.HTTP_CREATED) {
-                // Ambil error response dari server jika gagal
-                String errorResponse = new BufferedReader(new InputStreamReader(conn.getErrorStream())).readLine();
-                throw new RuntimeException("Gagal (Code: " + conn.getResponseCode() + "): " + errorResponse);
+            if (conn.getResponseCode() != 200 && conn.getResponseCode() != 201) {
+                throw new RuntimeException("Gagal: " + conn.getResponseCode());
             }
 
             conn.disconnect();
-
             JOptionPane.showMessageDialog(dialog, "Target Tabungan berhasil ditambahkan!", "Sukses", JOptionPane.INFORMATION_MESSAGE);
             return true;
 
-        } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(dialog, "Input tidak valid: " + e.getMessage(), "Error Validasi", JOptionPane.ERROR_MESSAGE);
-            return false;
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(dialog, "Gagal menambahkan Target Tabungan: " + e.getMessage(), "Error API", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(dialog, "Gagal: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             return false;
         }
     }

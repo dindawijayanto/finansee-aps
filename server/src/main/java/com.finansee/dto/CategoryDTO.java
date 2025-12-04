@@ -9,6 +9,6 @@ import java.util.UUID;
 public class CategoryDTO {
     private UUID id;
     private String name;
-    private String type;
-    private String iconUrl;
+    private String type; // INCOME / EXPENSE
+    private String iconUrl; // Di entity namanya 'icon', mapping di service
 }
